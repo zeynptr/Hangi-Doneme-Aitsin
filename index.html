@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hangi Dönem İnsanısın?</title>
+<style>
+:root{
+  --bg:#fff5f7; --card-bg:#ffffff; --primary:#800f2f; --accent:#c9184a;
+  --accent-light:#ffccd5; --text:#2b0912; --border:#ffb3c1;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1a0307; --card-bg:#2b0912; --primary:#ff4d6d; --accent:#ff758f;
+    --accent-light:#4d1322; --text:#fff0f3; --border:#590d22;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--text); background:var(--bg);
+}
+.wrapper{
+  width:100%; max-width:580px; background:var(--card-bg); border-radius:24px;
+  padding:36px 28px; box-shadow:0 15px 35px rgba(128,15,47,0.08);
+  border:1px solid var(--border); position:relative; overflow:hidden;
+}
+.app-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:24px}
+.badge{
+  background:var(--accent-light); color:var(--primary); padding:6px 14px;
+  border-radius:12px; font-size:12px; font-weight:700; letter-spacing:0.5px;
+}
+.back-btn{
+  background:none; border:none; color:var(--primary); font-size:13px;
+  font-weight:700; cursor:pointer; padding:0; display:flex; align-items:center; gap:4px;
+}
+h1{font-size:32px; margin:0 0 10px 0; font-weight:900; letter-spacing:-1px; color:var(--primary)}
+h2{font-size:20px; margin:0 0 20px 0; font-weight:700; line-height:1.4}
+p{line-height:1.6; margin:0 0 20px 0; color:var(--text); opacity:0.85}
+.input-field{
+  width:100%; padding:16px 20px; border:2px solid var(--border); border-radius:16px;
+  background:var(--bg); color:var(--text); font:inherit; font-size:16px; margin-bottom:16px;
+  outline:none; transition:border-color .2s;
+}
+.input-field:focus{border-color:var(--primary)}
+.btn{
+  display:block; width:100%; padding:16px; border:none; border-radius:16px;
+  background:var(--primary); color:#fff; font:inherit; font-size:16px; font-weight:700;
+  cursor:pointer; text-align:center; transition:transform .1s, background .2s;
+  box-shadow:0 8px 20px rgba(128,15,47,0.2);
+}
+.btn:hover{background:var(--accent); transform:translateY(-1px)}
+.opt{
+  display:block; width:100%; margin:10px 0; padding:16px 20px;
+  border:2px solid var(--border); border-radius:16px; background:var(--card-bg);
+  color:var(--text); font:inherit; font-size:15px; font-weight:500; text-align:left;
+  cursor:pointer; transition:all .15s ease;
+}
+.opt:hover{border-color:var(--primary); background:var(--accent-light); transform:translateX(4px)}
+.progress-bar-container{height:8px; background:var(--accent-light); border-radius:99px; overflow:hidden; margin-bottom:24px}
+.progress-bar{height:100%; width:0; background:var(--primary); transition:width .3s ease}
+.loading-box{text-align:center; padding:40px 0}
+.spinner{
+  width:50px; height:50px; border:4px solid var(--accent-light); border-top-color:var(--primary);
+  border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 20px auto;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-box{background:var(--accent-light); border-radius:16px; padding:20px; margin:20px 0; text-align:left}
+.peer-list{list-style:none; padding:0; margin:10px 0 0 0; text-align:left}
+.peer-list li{background:var(--card-bg); border:1px solid var(--border); padding:8px 12px; border-radius:8px; margin-bottom:6px; font-size:14px; font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrapper" id="app"></div>
+
+<script>
+var S=[
+  ["🦴","Taş Devri","Sessiz ve sade bir yaşamı seçen, kalabalıktan uzak dingin bir ruh."],
+  ["🔺","Antik Mısır","Her detayını hesaplayan, kalıcı izler bırakmayı seven kararlı bir karakter."],
+  ["🏛️","Antik Yunan","Derin düşünen, kahvesini yudumlarken hayatı sorgulayan bir filozof."],
+  ["🛡️","Orta Çağ","İlkelerinden asla taviz vermeyen, dostluğa ve sadakate önem veren biri."],
+  ["🏴‍☠️","Korsanlar Çağı","Kendi kurallarını kendi koyan, biraz deli dolu ve özgürlük düşkünü."],
+  ["🎨","Rönesans","İnce zevkleri olan, sanata ve estetik detaylara hayran yaratıcı bir zihin."],
+  ["🤠","Vahşi Batı","Lafı uzatmayan, anında karar alıp kendi yolunu çizen cesur bir yapı."],
+  ["⚙️","Sanayi Devrimi","Her şeyi kurcalayıp elleriyle üretmeyi seven pratik bir mucit."],
+  ["📼","90'lar Kuşağı","Samimiyete tapan, nostaljik ve pozitif enerjisiyle ortamı neşelendiren biri."],
+  ["📱","Modern Çağ","Hızlı yaşayan, anlık gelişmelere anında ayak uyduran pratik bir birey."],
+  ["🚀","Yakın Gelecek","Yeniliklere çabuk adapte olan, yarını bugünden merak eden vizyoner."],
+  ["🌌","Uzay Çağı","Dünya kalıplarına sığmayan, zihni hep galaksilerde gezen hayalperest."]
+];
+
+var o=function(t,a,b){return{t:t,p:[a,b]}};
+
+var Q=[
+  ["Güne başlarken ilk tercihin hangisi olurdu?",[
+    o("Sıcak bir çay alıp pencereden dışarıyı izlemek",8,0),
+    o("Sert bir kahveyle hemen hızlıca uyanmaya çalışmak",9,6),
+    o("Yine mi uyandık ya, bıkkın bir iç çekişle güne başlamak",2,3),
+    o("Kimseyle konuşmadan sessizce kendi ritmimi bulmak",4,11)
+  ]],
+  ["Hafta sonu evde tek başınasın. İlk hamlen?",[
+    o("Müzik eşliğinde uzun uzun kahve keyfi yapıp kafayı dinlemek",5,2),
+    o("Pijamayla bütün gün dizi maratonu yapmak",8,1),
+    o("Eksik işleri bitirip etrafı köşe bucak toplamak",1,7),
+    o("Aniden dışarı fırlayıp plan kurmaksızın yürümek",4,6)
+  ]],
+  ["Beklenmeyen bir sürprizle karşılaştığında ilk tepkin:",[
+    o("Hemen uyum sağlayıp mutlu olmak, anın tadını çıkarmak",9,10),
+    o("Gülümseyip akışına bırakmak",4,11),
+    o("Planımı bozduğu için biraz içten içe gerilmek",1,3),
+    o("Şaşırıp kalmak ama durumu kabullenmek",2,7)
+  ]],
+  ["Zor bir sorunla karşılaştığında çözüm tarzın:",[
+    o("Direkt oradan kaçmak, arkama bile bakmamak",4,6),
+    o("Pratik ve hızlı bir yöntem bulup geçmek",6,8),
+    o("Adım adım mantık yürüterek çözmek",2,7),
+    o("Çevremdeki insanlara danışıp ortak karar almak",1,3)
+  ]],
+  ["Bir eşya alırken en çok neye dikkat edersin?",[
+    o("Zaten ihtiyacıma göre alırım, öyle çok takılmam",0,7),
+    o("Gözüme güzel görünmesine, estetiğine",5,1),
+    o("İşimi en hızlı ve pratik şekilde görmesine",9,10),
+    o("Sağlamlığına ve uzun yıllar bozulmayacağına",3,4)
+  ]],
+  ["Arkadaş grubunda genelde hangi roldesin?",[
+    o("Dışlanan, genelde köşede izleyen kişi",3,0),
+    o("Mantıklı tavsiyeler veren akıl hocası",2,3),
+    o("Planı yapan, işleri organize eden kişi",1,7),
+    o("Ortamı neşelendiren neşeli tip",8,4)
+  ]],
+  ["Kahve mi, çay mı?",[
+    o("Kesinlikle çay, demli ve huzurlu",8,0),
+    o("Kahvesiz asla, sabah akşam içerim",5,9),
+    o("Ruh halime göre ikisi de değişir",4,2),
+    o("İkisi de fark etmez, yeter ki yanımda biri olsun",1,3)
+  ]],
+  ["Kalabalık bir yere girdiğinde hissettiğin ilk şey?",[
+    o("Anksiyetem tutar, panik yaparım",9,3),
+    o("İnsanları izlemek hoşuma gider",8,4),
+    o("Ortamın enerjisine hemen ayak uydururum",9,10),
+    o("Kendi işime odaklanıp hızlıca işimi hallederim",3,6)
+  ]],
+  ["Gelecek hakkında düşünürken en çok neyi merak edersin?",[
+    o("İnsanlığı ve ahir zamanı",2,11),
+    o("İnsanlığın bilimsel ve pratik gelişimini",10,7),
+    o("Kendi hayatımın huzurlu akışını",1,9),
+    o("Dünyanın ve doğanın geleceğini",0,4)
+  ]],
+  ["Eski anılarla ve nostaljiyle aran nasıl?",[
+    o("Tabii ki Kemal Sunal'dır, tabii ki Neşet Ertaş'tır",8,1),
+    o("İşe yarayanları tutar, önüme bakarım",7,0),
+    o("Çok takılmam, anı yaşarım",4,6),
+    o("Eski hikayelerdeki estetiği severim",2,5)
+  ]],
+  ["Yeni bir projeye başlarken ilk adımın nedir?",[
+    o("Kapsamlı bir düzen ve plan kurmak",1,7),
+    o("Hemen deneme yaparak pratikten başlamak",6,0),
+    o("Fikir üretip derinlemesine incelemek",2,5),
+    o("En hızlı ve modern yöntemi seçmek",9,10)
+  ]],
+  ["Zor bir karar alırken neye güvenirsin?",[
+    o("Kendi iç sesime ve sezgilerime",4,11),
+    o("Mantıklı verilere ve analitik düşünceye",2,7),
+    o("Güvendiğim kişilerin tecrübelerine",1,3),
+    o("Anlık cesaretime",6,9)
+  ]],
+  ["Akşam evde dinlenirken tercih ettiğin ortam:",[
+    o("Aile ile çay içip televizyon izlemek",8,1),
+    o("Sessiz, loş ve sakin bir köşe",2,11),
+    o("Müzik eşliğinde kahve kokulu oda",5,0),
+    o("Kendi halimde sade bir alan",3,6)
+  ]],
+  ["Yeni biriyle tanıştığında ilk dikkatini çeken:",[
+    o("Garip bir şekilde dişleri, gözleri gibi özellikleri",2,11),
+    o("Samimiyeti ve sıcakkanlılığı",0,4),
+    o("Giyim tarzı ve estetik zevki",5,1),
+    o("Enerjisi ve hareketliliği",6,9)
+  ]],
+  ["Hayatındaki en büyük motivasyon kaynağın:",[
+    o("Özgürce kendi yolumu çizebilmek",4,6),
+    o("Yeni şeyler öğrenip keşfetmek",11,2),
+    o("Kalıcı başarılar elde etmek",1,7),
+    o("Güzel anlar biriktirip mutlu olmak",8,9)
+  ]],
+  ["Bozulan bir eşyayı tamir etmen gerekse:",[
+    o("Alet çantamı açıp kendim sökerim",7,0),
+    o("Hemen internetten çözüm yolları ararım",9,10),
+    o("Ustasını bulup en sağlam şekilde yaptırırım",1,3),
+    o("Nasıl çalıştığını inceleyip anlamaya çalışırım",2,5)
+  ]],
+  ["Şehir hayatı hakkında ne düşünüyorsun?",[
+    o("Gürültülü ama bir şekilde koşturmacasıyla akıp gidiyor",9,10),
+    o("Bazen çok boğucu geliyor, kaçmak istiyorum",0,4),
+    o("Kendi mahallemde sakin kalabildiğim sürece harika",3,8),
+    o("Yenilikçi ve hareketli yapısı ilgimi çekiyor",11,6)
+  ]],
+  ["Yolculuk yaparken en çok neye önem verirsin?",[
+    o("Yanıma alacağım yemekler ve atıştırmalıklar",8,0),
+    o("Konfor ve hız",9,10),
+    o("Gideceğim yerin hikayesi",1,2),
+    o("Macera ve sürprizler",4,6)
+  ]],
+  ["Sosyal medyada paylaşım yaparken tarzın:",[
+    o("Çok paylaşım yapmam, anı saklarım",0,8),
+    o("Estetik ve özenli kareler",5,1),
+    o("Güncel trendler ve anlık paylaşımlar",9,10),
+    o("Fikirlerimi yansıtan eğlenceli şeyler",2,11)
+  ]],
+  ["Bir başarı elde ettiğinde bunu nasıl kutlarsın?",[
+    o("Kutlama yapmam, geçer gider",0,5),
+    o("Sevdiklerimle sıcak bir yemekle",8,1),
+    o("Yeni hedefler belirleyip hızla devam ederek",7,10),
+    o("Küçük bir kutlama yapıp anın tadını çıkararak",2,4)
+  ]],
+  ["Müzik zevkin genel olarak hangi tarzdadır?",[
+    o("Ruh halime göre arabesk, pop, türkü değişir",8,1),
+    o("Sakin ve huzurlu enstrümantal",0,5),
+    o("Enerjik ve güncel popüler ritimler",9,10),
+    o("Derin sözlü veya hareketli parçalar",2,11)
+  ]],
+  ["Sabah alarmın çaldığında ilk hareketin:",[
+    o("Sinirle gözümü açar, tamamen kapatır geri uyurum",0,8),
+    o("Alarmı 5 dakika erteleyip iç çekmek",8,3),
+    o("Tek hamlede kalkıp planı uygulamak",1,7),
+    o("Gözümü açıp tavanı izleyerek dalmak",2,11)
+  ]],
+  ["Kendi iç sesin seninle konuşurken hangi tondadır?",[
+    o("Genelde azarlar gibi konuşur, kendimi eleştiririm, kavga ederiz",9,3),
+    o("Sakinleştirici ve dingin",2,0),
+    o("Hızlı ve pratik çözümler arayan",7,9),
+    o("Biraz deli dolu ve neşeli",4,11)
+  ]],
+  ["Gece uyumadan önce yaptığın son şey:",[
+    o("Kafamda bir sürü hikaye kurar, hayallere dalar uyuyamam",11,10),
+    o("Sakin bir müzik açıp gözleri kapatmak",5,0),
+    o("Gün içindeki olayları hızlıca gözden geçirmek",1,7),
+    o("Sosyal medyada son bir tur atmak",9,8)
+  ]],
+  ["Hayat felsefeni en iyi özetleyen cümle:",[
+    o("Kahve, huzur ve kendi köşem her şeyden değerlidir",5,0),
+    o("Yarın ne getirecek bilemem ama bugün ayaktayım",6,9),
+    o("Her şeyin başı düzen, mantık ve kuraldır",1,2),
+    o("Kalıplara sığmam, kendi yolumu kendi çizerim",4,11)
+  ]]
+];
+
+var app = document.getElementById("app"), userName = "", i = 0, skor = [], gecmis = [];
+
+function getVeri(){
+  var data = localStorage.getItem("donem_test_db");
+  if(!data){
+    var initData = { sayac: 1, kayitlar: [] };
+    localStorage.setItem("donem_test_db", JSON.stringify(initData));
+    return initData;
+  }
+  return JSON.parse(data);
+}
+
+function kaydetVeri(isim, donemIndex){
+  var db = getVeri();
+  db.sayac += 1;
+  db.kayitlar.push({ isim: isim, donem: donemIndex, zaman: new Date().toLocaleDateString("tr-TR") });
+  localStorage.setItem("donem_test_db", JSON.stringify(db));
+  return db;
+}
+
+function reset(){
+  userName = "";
+  i = 0;
+  skor = S.map(function(){ return 0; });
+  gecmis = [];
+  intro();
+}
+
+function intro(){
+  var db = getVeri();
+  var toplamCozum = db.sayac.toLocaleString("tr-TR");
+  app.innerHTML = `
+    <div class="app-header">
+      <span class="badge">🔥 ${toplamCozum} Kişi Çözdü</span>
+      <span></span>
+    </div>
+    <h1>Hangi Dönem İnsanısın?</h1>
+    <p>Ruhunun hangi zaman dilimine ait olduğunu keşfetmek için önce seni tanıyalım.</p>
+    
+    <input type="text" class="input-field" id="username" placeholder="Adın veya takma adın..." autocomplete="off">
+    <button class="btn" id="start-btn">Teste Başla 🚀</button>
+  `;
+  
+  document.getElementById("start-btn").onclick = function(){
+    var val = document.getElementById("username").value.trim();
+    userName = val ? val : "Gezgin";
+    ask();
+  };
+}
+
+function geriDon(){
+  if(i > 0){
+    i--;
+    var sonSecim = gecmis.pop();
+    sonSecim.forEach(function(s){ skor[s]--; });
+    ask();
+  }
+}
+
+function ask(){
+  if(i >= Q.length) return yuklemeEkranı();
+  var q = Q[i];
+  
+  app.innerHTML = `
+    <div class="app-header">
+      ${i > 0 ? '<button class="back-btn" id="geri">← Önceki Soru</button>' : '<span></span>'}
+      <span class="badge">Soru ${i+1} / ${Q.length}</span>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" style="width:${(i/Q.length*100)}%"></div>
+    </div>
+    <h2>${q[0]}</h2>
+    <div id="ops"></div>
+  `;
+  
+  if(i > 0){
+    document.getElementById("geri").onclick = geriDon;
+  }
+
+  var box = document.getElementById("ops");
+  q[1].forEach(function(x){
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = x.t;
+    b.onclick = function(){
+      x.p.forEach(function(s){ skor[s]++; });
+      gecmis.push(x.p);
+      i++;
+      ask();
+    };
+    box.appendChild(b);
+  });
+}
+
+function yuklemeEkranı(){
+  app.innerHTML = `
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <h2>${userName}, yanıtların analiz ediliyor...</h2>
+      <p>Ruhunun ait olduğu zaman dilimi hesaplanıyor, az kaldı!</p>
+    </div>
+  `;
+  
+  setTimeout(function(){
+    sonuc();
+  }, 1600);
+}
+
+function sonuc(){
+  var idx = S.map(function(_,n){return n}).sort(function(a,b){return skor[b]-skor[a]});
+  var sonucIndex = idx[0];
+  var r = S[sonucIndex];
+  
+  var db = kaydetVeri(userName, sonucIndex);
+  var toplamCozum = db.sayac.toLocaleString("tr-TR");
+  
+  var ayniDonemler = db.kayitlar.filter(function(k){ return k.donem === sonucIndex; });
+  
+  var listeHTML = "";
+  ayniDonemler.forEach(function(k){
+    listeHTML += `<li>✨ ${k.isim} (${k.zaman})</li>`;
+  });
+
+  app.innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:72px; margin-bottom:10px">${r[0]}</div>
+      <span class="badge" style="display:inline-block; margin-bottom:12px">${userName}, Senin Dönemin</span>
+      <h1 style="font-size:36px; margin-bottom:6px">${r[1]}</h1>
+      
+      <div class="result-box">
+        <p style="margin:0; font-weight:500">${r[2]}</p>
+      </div>
+
+      <div style="text-align:left; margin-bottom:20px">
+        <p style="font-size:14px; font-weight:700; margin-bottom:6px">Seninle Aynı Dönemi Paylaşanlar (${ayniDonemler.length} Kişi):</p>
+        <ul class="peer-list">
+          ${listeHTML}
+        </ul>
+      </div>
+      
+      <p style="font-size:13px; opacity:0.7; margin-bottom:24px">Bu testi çözen toplam ${toplamCozum}. kişisin.</p>
+      
+      <button class="btn" id="restart">Testi Tekrar Çöz 🔁</button>
+    </div>
+  `;
+  document.getElementById("restart").onclick = reset;
+}
+
+reset();
+</script>
+</body>
+</html>
